@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeoRuleta</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #0f0f0f;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .revolver {
+      width: 280px;
+      height: 280px;
+      margin: 20px auto;
+      transition: transform 1.5s ease;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    button {
+      padding: 15px 30px;
+      margin: 10px;
+      font-size: 18px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+    }
+
+    .apostar {
+      background: #ff4444;
+      color: white;
+    }
+
+    .girar {
+      background: #ffd700;
+      color: black;
+      font-weight: bold;
+    }
+
+    input {
+      padding: 12px;
+      font-size: 18px;
+      width: 150px;
+      text-align: center;
+      border-radius: 10px;
+    }
+
+    .log {
+      margin-top: 20px;
+      min-height: 100px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔫 NEO RULETA 🔫</h1>
+
+<p id="nivel">
+Nivel 1 • Probabilidad de muerte: 1/6
+</p>
+
+<img
+id="cilindro"
+class="revolver"
+src="https://i.imgur.com/5zK8v3J.png"
+alt="Revolver">
+
+<p>
+
+Tu apuesta:
+
+<input
+type="number"
+id="apuesta"
+value="1000"
+min="1000">
+
+</p>
+
+<button class="girar" onclick="girarRuleta()">
+🔄 GIRAR Y DISPARAR
+</button>
+
+<button class="apostar" onclick="subirNivel()">
+Subir Nivel
+</button>
+
+<div class="log" id="log"></div>
+
+<p id="coins">
+Coins: 5000
+</p>
+
+</div>
+
+<script>
+
+let coins = 5000;
+let nivel = 1;
+let probabilidadMuerte = 6;
+
+function log(mensaje,color="white"){
+
+const logDiv=document.getElementById("log");
+
+logDiv.innerHTML=
+`<span style="color:${color}">${mensaje}</span><br>`+
+logDiv.innerHTML;
+
+}
+
+async function girarRuleta(){
+
+const apuesta=parseInt(document.getElementById("apuesta").value);
+
+if(apuesta<1000 || apuesta>coins){
+
+log("❌ Apuesta inválida (mínimo 1000)","red");
+return;
+
+}
+
+const cilindro=document.getElementById("cilindro");
+
+cilindro.style.transform="rotate(1800deg)";
+
+log("🔄 Girando el cilindro...","cyan");
+
+await new Promise(r=>setTimeout(r,1800));
+
+if(Math.random()*probabilidadMuerte<1){
+
+log("💥 ¡BANG! Has muerto...","red");
+
+coins=Math.floor(coins*0.3);
+
+document.getElementById("coins").textContent=`Coins: ${coins}`;
+
+nivel=1;
+probabilidadMuerte=6;
+
+}else{
+
+const ganancia=Math.floor(apuesta*(0.15+(nivel*0.2)));
+
+coins+=ganancia;
+
+log(`✅ Sobreviviste! +${ganancia} coins`,"lime");
+
+document.getElementById("coins").textContent=`Coins: ${coins}`;
+
+}
+
+cilindro.style.transform="rotate(0deg)";
+
+document.getElementById("nivel").textContent=
+`Nivel ${nivel} • Probabilidad de muerte: 1/${probabilidadMuerte}`;
+
+}
+
+function subirNivel(){
+
+if(nivel<5){
+
+nivel++;
+
+probabilidadMuerte=7-nivel;
+
+log(`⚡ Subiste a Nivel ${nivel}`,"gold");
+
+document.getElementById("nivel").textContent=
+`Nivel ${nivel} • Probabilidad de muerte: 1/${probabilidadMuerte}`;
+
+}else{
+
+log("🏆 Ya estás en el nivel máximo","gold");
+
+}
+
+}
+
+log("¡Bienvenido a NeoRuleta! Apuesta y arriesga todo.","cyan");
+
+</script>
+
+</body>
+</html>
